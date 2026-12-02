@@ -241,4 +241,4 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 fun formatTime(millis: Long): String =
-    SimpleDateFormat("d MMM yyyy, HH:mm", Locale("ru")).format(Date(millis))
+    SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("ru")).format(Date(millis))
