@@ -77,7 +77,10 @@ fun NotesScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(Modifier.padding(start = 14.dp, top = 8.dp, end = 4.dp, bottom = 4.dp)) {
-                            TextButton(onClick = { onOpenMeal(note.mealId) }) {
+                            TextButton(
+                                onClick = { onOpenMeal(note.mealId) },
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
                                 Text(note.mealName, style = MaterialTheme.typography.titleSmall)
                             }
                             Text(

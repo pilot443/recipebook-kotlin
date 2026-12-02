@@ -71,7 +71,7 @@
     <string name="diet_hint">Блюда из выбранных категорий и с выбранными ингредиентами скрываются из категорий и поиска по названию, а в рецепте появляется предупреждение.</string>
     <string name="hide_categories">Не показывать категории</string>
     <string name="hide_ingredients">Не хочу видеть ингредиенты</string>
-    <string name="ingredient_hint">Ингредиент по-английски, например garlic</string>
+    <string name="ingredient_hint">Например, garlic</string>
     <string name="look_section">Оформление</string>
     <string name="theme_system">Как в системе</string>
     <string name="theme_light">Светлая</string>
