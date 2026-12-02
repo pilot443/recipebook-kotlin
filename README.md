@@ -55,7 +55,7 @@ gradlew.bat installDebug
 
 ## Тесты
 
-Юнит-тесты (35): разбор ответа API, репозиторий с подменой сети и базы, DataStore, все ViewModel.
+Юнит-тесты (39): разбор ответа API, репозиторий с подменой сети и базы, DataStore, все ViewModel.
 
 ```
 gradlew.bat testDebugUnitTest
