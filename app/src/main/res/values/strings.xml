@@ -1,3 +1,92 @@
 <resources>
     <string name="app_name">Рецептник</string>
+
+    <string name="tab_recipes">Рецепты</string>
+    <string name="tab_favorites">Избранное</string>
+    <string name="tab_notes">Заметки</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="home_title">Что приготовим?</string>
+    <string name="home_subtitle">Рецепты со всего мира: категории, поиск по названию и по ингредиенту.</string>
+    <string name="search_hint_name">Название блюда, например pasta</string>
+    <string name="search_hint_ingredient">Ингредиент, например chicken</string>
+    <string name="search">Искать</string>
+    <string name="by_name">По названию</string>
+    <string name="by_ingredient">По ингредиенту</string>
+    <string name="categories">Категории</string>
+    <string name="no_categories">Все категории скрыты</string>
+    <string name="no_categories_hint">Верните нужные категории в настройках пищевых предпочтений.</string>
+
+    <string name="title_search">Поиск: %1$s</string>
+    <string name="title_ingredient">Ингредиент: %1$s</string>
+    <string name="nothing_found">Ничего не найдено</string>
+    <string name="nothing_found_hint">Попробуйте другое слово. Названия блюд и ингредиентов в TheMealDB на английском.</string>
+    <string name="nothing_found_hidden">Все найденные блюда (%1$d) скрыты вашими пищевыми предпочтениями.</string>
+    <string name="nothing_found_favorites">Среди сохранённых рецептов такого нет.</string>
+    <string name="hidden_by_prefs">Скрыто по вашим предпочтениям: %1$d</string>
+    <string name="in_favorites">В избранном</string>
+
+    <string name="loading">Загружаем…</string>
+    <string name="error_title">Не удалось загрузить</string>
+    <string name="error_network">Нет связи с сервером. Проверьте подключение к интернету и попробуйте ещё раз.</string>
+    <string name="error_http">Сервер ответил ошибкой %1$d. Попробуйте позже.</string>
+    <string name="error_data">Сервер прислал данные в неожиданном виде.</string>
+    <string name="retry">Повторить</string>
+
+    <string name="back">Назад</string>
+    <string name="add_favorite">Добавить в избранное</string>
+    <string name="remove_favorite">Убрать из избранного</string>
+    <string name="ingredients">Ингредиенты</string>
+    <string name="instructions">Приготовление</string>
+    <string name="video">Видео-рецепт</string>
+    <string name="source">Источник</string>
+    <string name="conflicts_warning">В рецепте есть то, что вы скрыли в предпочтениях: %1$s</string>
+
+    <string name="my_notes">Мои заметки</string>
+    <string name="note_label">Заметка</string>
+    <string name="add_note">Добавить заметку</string>
+    <string name="no_notes_here">К этому рецепту заметок пока нет.</string>
+    <string name="edit_note">Изменить заметку</string>
+    <string name="delete_note_title">Удалить заметку?</string>
+    <string name="delete_note_text">Заметку нельзя будет вернуть.</string>
+    <string name="edit">Изменить</string>
+    <string name="delete">Удалить</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="add">Добавить</string>
+    <string name="clear">Очистить</string>
+
+    <string name="search_favorites">Поиск по сохранённым</string>
+    <string name="no_favorites">В избранном пусто</string>
+    <string name="no_favorites_hint">Откройте рецепт и нажмите на сердечко. Сохранённые рецепты доступны без интернета.</string>
+    <string name="removed_from_favorites">Рецепт убран из избранного</string>
+    <string name="undo">Вернуть</string>
+    <string name="notes_count">заметок: %1$d</string>
+    <string name="has_conflicts">есть скрытое вами</string>
+
+    <string name="no_notes">Заметок пока нет</string>
+    <string name="no_notes_hint">Откройте любой рецепт и запишите свою заметку: что заменили, сколько времени готовили.</string>
+
+    <string name="diet_section">Пищевые предпочтения</string>
+    <string name="diet_hint">Блюда из выбранных категорий и с выбранными ингредиентами скрываются из категорий и поиска по названию, а в рецепте появляется предупреждение.</string>
+    <string name="hide_categories">Не показывать категории</string>
+    <string name="hide_ingredients">Не хочу видеть ингредиенты</string>
+    <string name="ingredient_hint">Ингредиент по-английски, например garlic</string>
+    <string name="look_section">Оформление</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="refresh_section">Обновление рецептов</string>
+    <string name="refresh_hint">Фоновая задача проверяет сохранённые рецепты на сервере и обновляет их в базе.</string>
+    <string name="wifi_only">Только по Wi-Fi</string>
+    <string name="every_15_min">15 минут</string>
+    <string name="every_6_hours">6 часов</string>
+    <string name="every_day">Сутки</string>
+    <string name="never_refreshed">Обновление ещё не выполнялось.</string>
+    <string name="last_refresh">Последняя проверка: %1$s. Проверено рецептов: %2$d, изменилось: %3$d.</string>
+    <string name="refresh_now">Обновить сейчас</string>
+    <string name="refresh_waiting">Задача ждёт подключения к сети…</string>
+    <string name="refresh_running">Обновляем сохранённые рецепты…</string>
+    <string name="refresh_done">Готово.</string>
+    <string name="refresh_failed">Не удалось обновить. Проверьте интернет.</string>
 </resources>

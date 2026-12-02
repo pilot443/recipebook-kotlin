@@ -1,9 +1,17 @@
 package com.example.recipebook.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.recipebook.data.local.AppDatabase
 import com.example.recipebook.data.remote.RecipeApi
+import com.example.recipebook.data.settings.SettingsRepository
+import com.example.recipebook.work.RefreshScheduler
+import com.example.recipebook.work.WorkManagerScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -29,9 +37,22 @@ class AppContainer(context: Context) {
         .build()
         .create(RecipeApi::class.java)
 
-    val database: AppDatabase = Room.databaseBuilder(
+    private val database: AppDatabase = Room.databaseBuilder(
         context.applicationContext,
         AppDatabase::class.java,
         "recipebook.db"
     ).build()
+
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val settings = SettingsRepository(
+        PreferenceDataStoreFactory.create(
+            scope = appScope,
+            produceFile = { context.applicationContext.preferencesDataStoreFile("settings") }
+        )
+    )
+
+    val repository = RecipeRepository(api, database.favorites(), database.notes())
+
+    val scheduler: RefreshScheduler = WorkManagerScheduler(context.applicationContext)
 }

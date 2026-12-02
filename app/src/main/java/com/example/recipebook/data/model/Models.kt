@@ -53,8 +53,26 @@ data class AppSettings(
     val excludedIngredients: Set<String> = emptySet(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val wifiOnly: Boolean = false,
-    val refreshHours: Int = 24,
+    val refreshMinutes: Int = 1440,
     val lastRefreshAt: Long = 0L,
     val lastRefreshChecked: Int = 0,
     val lastRefreshChanged: Int = 0
 )
+
+data class RefreshResult(
+    val checked: Int,
+    val changed: Int
+)
+
+fun AppSettings.conflicts(meal: Meal): List<String> {
+    val found = mutableListOf<String>()
+    if (excludedCategories.any { it.equals(meal.category, ignoreCase = true) }) {
+        found += meal.category
+    }
+    excludedIngredients.forEach { word ->
+        if (meal.ingredients.any { it.name.contains(word, ignoreCase = true) }) {
+            found += word
+        }
+    }
+    return found
+}
