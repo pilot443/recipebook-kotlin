@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -35,6 +36,7 @@ private class FakeScheduler : RefreshScheduler {
     val calls = mutableListOf<Scheduled>()
     var nowCalls = 0
     val state = MutableStateFlow<WorkInfo.State?>(null)
+    val periodic = MutableStateFlow<WorkInfo?>(null)
 
     override fun schedulePeriodic(minutes: Int, wifiOnly: Boolean, replace: Boolean) {
         calls += Scheduled(minutes, wifiOnly, replace)
@@ -46,6 +48,8 @@ private class FakeScheduler : RefreshScheduler {
     }
 
     override fun nowState(): Flow<WorkInfo.State?> = state
+
+    override fun periodicInfo(): Flow<WorkInfo?> = periodic
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,6 +60,7 @@ class SettingsViewModelTest {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val scheduler = FakeScheduler()
+    private val env = TestEnv()
     private lateinit var store: SettingsRepository
     private lateinit var vm: SettingsViewModel
 
@@ -65,7 +70,7 @@ class SettingsViewModelTest {
         store = SettingsRepository(
             PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb") }
         )
-        vm = SettingsViewModel(store, scheduler)
+        vm = SettingsViewModel(store, scheduler, env.repository)
     }
 
     @After
@@ -115,5 +120,31 @@ class SettingsViewModelTest {
         vm.refreshNow()
         assertEquals(1, scheduler.nowCalls)
         assertEquals(WorkInfo.State.ENQUEUED, vm.refreshState.await { it != null })
+    }
+
+    @Test
+    fun matteGlassIsSavedInDataStore() = runTest {
+        assertFalse(vm.settings.await { true }.matteGlass)
+        vm.setMatteGlass(true)
+        assertTrue(vm.settings.await { it.matteGlass }.matteGlass)
+        assertTrue(store.settings.first().matteGlass)
+    }
+
+    @Test
+    fun clearCacheEmptiesSavedDataAndKeepsUserData() = runTest {
+        env.api.meals["1"] = mealJson("1", "Penne")
+        env.repository.search("penne")
+        env.repository.addNote("1", "Penne", "keep")
+        assertEquals(1, vm.cache.await { it.meals == 1 }.meals)
+
+        vm.clearCache()
+        assertEquals(0, vm.cache.await { it.meals == 0 }.lists)
+        assertEquals(1, env.notes.rows.value.size)
+    }
+
+    @Test
+    fun periodicWorkInfoIsExposed() = runTest {
+        vm.periodic.await { it == null }
+        assertEquals(null, vm.periodic.value)
     }
 }

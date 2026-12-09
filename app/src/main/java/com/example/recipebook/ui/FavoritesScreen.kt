@@ -1,36 +1,28 @@
 // Реализовать избранное и поиск по сохранённым рецептам. Room — для избранных рецептов.
 
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.example.recipebook.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,83 +44,87 @@ fun FavoritesScreen(
     val removedText = stringResource(R.string.removed_from_favorites)
     val undoText = stringResource(R.string.undo)
 
-    Scaffold(
-        modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_favorites)) }) },
-        snackbarHost = { SnackbarHost(snackbar) }
-    ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = statusTop() + 20.dp,
+                bottom = tabBarClearance()
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxSize()
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = viewModel::onQueryChange,
-                singleLine = true,
-                label = { Text(stringResource(R.string.search_favorites)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onQueryChange("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear))
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            item {
+                ScreenTitle(
+                    title = stringResource(R.string.tab_favorites),
+                    subtitle = stringResource(R.string.favorites_subtitle)
+                )
+            }
+            item {
+                SearchCapsule(
+                    value = query,
+                    onValueChange = viewModel::onQueryChange,
+                    hint = stringResource(R.string.search_favorites),
+                    onSearch = {},
+                    haze = null,
+                    modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)
+                )
+            }
             if (items.isEmpty()) {
-                if (query.isBlank()) {
-                    EmptyBox(
-                        title = stringResource(R.string.no_favorites),
-                        hint = stringResource(R.string.no_favorites_hint)
-                    )
-                } else {
-                    EmptyBox(
-                        title = stringResource(R.string.nothing_found),
-                        hint = stringResource(R.string.nothing_found_favorites)
-                    )
-                }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(items, key = { it.meal.id }) { item ->
-                        MealCard(
-                            name = item.meal.name,
-                            subtitle = favoriteSubtitle(item),
-                            thumb = item.meal.thumb,
-                            onClick = { onOpen(item.meal.id) },
-                            trailing = {
-                                IconButton(onClick = {
-                                    viewModel.remove(item.meal)
-                                    scope.launch {
-                                        snackbar.currentSnackbarData?.dismiss()
-                                        val result = snackbar.showSnackbar(
-                                            message = removedText,
-                                            actionLabel = undoText
-                                        )
-                                        if (result == SnackbarResult.ActionPerformed) {
-                                            viewModel.undoRemove()
-                                        }
-                                    }
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Favorite,
-                                        contentDescription = stringResource(R.string.remove_favorite),
-                                        tint = MaterialTheme.colorScheme.tertiary
-                                    )
-                                }
-                            }
+                item {
+                    if (query.isBlank()) {
+                        EmptyBox(
+                            title = stringResource(R.string.no_favorites),
+                            hint = stringResource(R.string.no_favorites_hint),
+                            icon = Icons.Filled.Favorite,
+                            modifier = Modifier.padding(vertical = 40.dp)
+                        )
+                    } else {
+                        EmptyBox(
+                            title = stringResource(R.string.nothing_found),
+                            hint = stringResource(R.string.nothing_found_favorites),
+                            icon = Icons.Filled.Search,
+                            modifier = Modifier.padding(vertical = 40.dp)
                         )
                     }
                 }
             }
+            items(items, key = { it.meal.id }) { item ->
+                MealCard(
+                    name = item.meal.name,
+                    subtitle = favoriteSubtitle(item),
+                    thumb = item.meal.thumb,
+                    onClick = { onOpen(item.meal.id) },
+                    trailing = {
+                        IconButton(onClick = {
+                            viewModel.remove(item.meal)
+                            scope.launch {
+                                snackbar.currentSnackbarData?.dismiss()
+                                val result = snackbar.showSnackbar(
+                                    message = removedText,
+                                    actionLabel = undoText
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    viewModel.undoRemove()
+                                }
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = stringResource(R.string.remove_favorite),
+                                tint = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
+                )
+            }
         }
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = tabBarClearance() - 8.dp)
+        ) { SnackbarHost(snackbar) }
     }
 }
 

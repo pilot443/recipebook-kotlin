@@ -23,6 +23,9 @@ interface RecipeApi {
 
     @GET("lookup.php")
     suspend fun lookup(@Query("i") id: String): MealsResponse
+
+    @GET("random.php")
+    suspend fun random(): MealsResponse
 }
 
 @Serializable

@@ -22,6 +22,7 @@ import java.io.IOException
 private val EXCLUDED_CATEGORIES = stringSetPreferencesKey("excluded_categories")
 private val EXCLUDED_INGREDIENTS = stringSetPreferencesKey("excluded_ingredients")
 private val THEME_MODE = stringPreferencesKey("theme_mode")
+private val MATTE_GLASS = booleanPreferencesKey("matte_glass")
 private val WIFI_ONLY = booleanPreferencesKey("wifi_only")
 private val REFRESH_MINUTES = intPreferencesKey("refresh_minutes")
 private val LAST_REFRESH_AT = longPreferencesKey("last_refresh_at")
@@ -41,6 +42,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
                 themeMode = prefs[THEME_MODE]
                     ?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
                     ?: ThemeMode.SYSTEM,
+                matteGlass = prefs[MATTE_GLASS] ?: false,
                 wifiOnly = prefs[WIFI_ONLY] ?: false,
                 refreshMinutes = prefs[REFRESH_MINUTES] ?: 1440,
                 lastRefreshAt = prefs[LAST_REFRESH_AT] ?: 0L,
@@ -72,6 +74,10 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
 
     suspend fun setTheme(mode: ThemeMode) {
         store.edit { it[THEME_MODE] = mode.name }
+    }
+
+    suspend fun setMatteGlass(value: Boolean) {
+        store.edit { it[MATTE_GLASS] = value }
     }
 
     suspend fun setWifiOnly(value: Boolean) {

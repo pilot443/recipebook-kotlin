@@ -1,5 +1,5 @@
 // Реализовать ингредиенты, инструкции и избранное.
-// Room — для избранных рецептов и собственных заметок (CRUD).
+// Room — для избранных рецептов, собственных заметок (CRUD) и списка покупок.
 
 package com.example.recipebook.ui
 
@@ -17,7 +17,9 @@ import com.example.recipebook.data.model.Meal
 import com.example.recipebook.data.model.Note
 import com.example.recipebook.data.model.conflicts
 import com.example.recipebook.data.settings.SettingsRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,6 +40,9 @@ class DetailViewModel(
 ) : ViewModel() {
 
     private val meal = MutableStateFlow<Load<Meal>>(Load.Loading)
+
+    private val _added = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    val added: SharedFlow<Int> = _added
 
     val uiState: StateFlow<DetailUiState> = combine(
         meal,
@@ -85,6 +90,19 @@ class DetailViewModel(
 
     fun deleteNote(note: Note) {
         viewModelScope.launch { repository.deleteNote(note) }
+    }
+
+    fun addAllToShopping() {
+        val current = (meal.value as? Load.Ready)?.data ?: return
+        viewModelScope.launch { _added.emit(repository.addIngredientsToShopping(current)) }
+    }
+
+    fun addOneToShopping(name: String, measure: String) {
+        val current = (meal.value as? Load.Ready)?.data ?: return
+        viewModelScope.launch {
+            val done = repository.addShopping(name, measure, current.id, current.name)
+            _added.emit(if (done) 1 else 0)
+        }
     }
 
     companion object {

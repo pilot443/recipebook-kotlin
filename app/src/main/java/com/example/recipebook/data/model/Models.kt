@@ -46,12 +46,43 @@ data class Note(
     val updatedAt: Long
 )
 
+data class ShoppingItem(
+    val id: Long,
+    val name: String,
+    val measure: String,
+    val mealId: String?,
+    val mealName: String?,
+    val checked: Boolean,
+    val createdAt: Long
+)
+
+data class PlanEntry(
+    val id: Long,
+    val day: Int,
+    val slot: Int,
+    val mealId: String,
+    val mealName: String,
+    val thumb: String
+)
+
+data class Stamped<out T>(
+    val value: T,
+    val cachedAt: Long? = null
+)
+
+data class CacheInfo(
+    val meals: Int,
+    val lists: Int,
+    val lastSavedAt: Long?
+)
+
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
     val excludedCategories: Set<String> = emptySet(),
     val excludedIngredients: Set<String> = emptySet(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val matteGlass: Boolean = false,
     val wifiOnly: Boolean = false,
     val refreshMinutes: Int = 1440,
     val lastRefreshAt: Long = 0L,

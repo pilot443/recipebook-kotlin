@@ -1,4 +1,4 @@
-// DataStore: Не менее 2 сохраняемых настроек. DataStore — для пищевых предпочтений.
+// DataStore: Не менее 2 сохраняемых настроек. DataStore — для пищевых предпочтений и оформления.
 // WorkManager: Не менее 1 фоновой задачи (обновление сохранённых рецептов).
 
 package com.example.recipebook.ui
@@ -11,7 +11,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.work.WorkInfo
 import com.example.recipebook.RecipeApplication
+import com.example.recipebook.data.RecipeRepository
 import com.example.recipebook.data.model.AppSettings
+import com.example.recipebook.data.model.CacheInfo
 import com.example.recipebook.data.model.ThemeMode
 import com.example.recipebook.data.settings.SettingsRepository
 import com.example.recipebook.work.RefreshScheduler
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val store: SettingsRepository,
-    private val scheduler: RefreshScheduler
+    private val scheduler: RefreshScheduler,
+    private val repository: RecipeRepository
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = store.settings
@@ -31,6 +34,12 @@ class SettingsViewModel(
 
     val refreshState: StateFlow<WorkInfo.State?> = scheduler.nowState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val periodic: StateFlow<WorkInfo?> = scheduler.periodicInfo()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val cache: StateFlow<CacheInfo> = repository.cacheInfo()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CacheInfo(0, 0, null))
 
     fun toggleCategory(name: String) {
         viewModelScope.launch { store.toggleCategory(name) }
@@ -46,6 +55,10 @@ class SettingsViewModel(
 
     fun setTheme(mode: ThemeMode) {
         viewModelScope.launch { store.setTheme(mode) }
+    }
+
+    fun setMatteGlass(value: Boolean) {
+        viewModelScope.launch { store.setMatteGlass(value) }
     }
 
     fun setWifiOnly(value: Boolean) {
@@ -66,6 +79,10 @@ class SettingsViewModel(
         scheduler.refreshNow()
     }
 
+    fun clearCache() {
+        viewModelScope.launch { repository.clearCache() }
+    }
+
     private suspend fun reschedule() {
         val now = store.settings.first()
         scheduler.schedulePeriodic(now.refreshMinutes, now.wifiOnly, replace = true)
@@ -75,7 +92,7 @@ class SettingsViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as RecipeApplication
-                SettingsViewModel(app.container.settings, app.container.scheduler)
+                SettingsViewModel(app.container.settings, app.container.scheduler, app.container.repository)
             }
         }
     }

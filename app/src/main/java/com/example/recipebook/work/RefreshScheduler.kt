@@ -22,6 +22,7 @@ interface RefreshScheduler {
     fun schedulePeriodic(minutes: Int, wifiOnly: Boolean, replace: Boolean)
     fun refreshNow()
     fun nowState(): Flow<WorkInfo.State?>
+    fun periodicInfo(): Flow<WorkInfo?>
 }
 
 class WorkManagerScheduler(context: Context) : RefreshScheduler {
@@ -49,6 +50,9 @@ class WorkManagerScheduler(context: Context) : RefreshScheduler {
 
     override fun nowState(): Flow<WorkInfo.State?> =
         manager.getWorkInfosForUniqueWorkFlow(NOW_NAME).map { list -> list.firstOrNull()?.state }
+
+    override fun periodicInfo(): Flow<WorkInfo?> =
+        manager.getWorkInfosForUniqueWorkFlow(PERIODIC_NAME).map { list -> list.firstOrNull() }
 
     private fun constraints(wifiOnly: Boolean) = Constraints.Builder()
         .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)

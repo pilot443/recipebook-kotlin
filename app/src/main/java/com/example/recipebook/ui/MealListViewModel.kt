@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.recipebook.RecipeApplication
 import com.example.recipebook.data.RecipeRepository
 import com.example.recipebook.data.model.Meal
+import com.example.recipebook.data.model.Stamped
 import com.example.recipebook.data.model.conflicts
 import com.example.recipebook.data.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,7 +74,8 @@ class MealListViewModel(
                             MealItem(it.id, it.name, it.thumb, it.category, it.area, it.id in saved)
                         },
                         hidden = load.data.size - visible.size
-                    )
+                    ),
+                    load.cachedAt
                 )
             }
         }
@@ -90,15 +92,18 @@ class MealListViewModel(
         }
     }
 
-    private suspend fun fetch(): List<RawItem> = when (kind) {
-        ListKind.CATEGORY -> repository.byCategory(value).map {
-            RawItem(it.id, it.name, it.thumb, "", "", null)
+    private suspend fun fetch(): Stamped<List<RawItem>> = when (kind) {
+        ListKind.CATEGORY -> repository.byCategory(value).let { result ->
+            Stamped(result.value.map { RawItem(it.id, it.name, it.thumb, "", "", null) }, result.cachedAt)
         }
-        ListKind.INGREDIENT -> repository.byIngredient(value).map {
-            RawItem(it.id, it.name, it.thumb, "", "", null)
+        ListKind.INGREDIENT -> repository.byIngredient(value).let { result ->
+            Stamped(result.value.map { RawItem(it.id, it.name, it.thumb, "", "", null) }, result.cachedAt)
         }
-        ListKind.SEARCH -> repository.search(value).map {
-            RawItem(it.id, it.name, it.thumb, it.category, it.area, it)
+        ListKind.SEARCH -> repository.search(value).let { result ->
+            Stamped(
+                result.value.map { RawItem(it.id, it.name, it.thumb, it.category, it.area, it) },
+                result.cachedAt
+            )
         }
     }
 

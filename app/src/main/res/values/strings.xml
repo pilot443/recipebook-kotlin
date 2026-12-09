@@ -3,14 +3,17 @@
 
     <string name="tab_recipes">Рецепты</string>
     <string name="tab_favorites">Избранное</string>
+    <string name="tab_plan">План</string>
+    <string name="tab_shopping">Покупки</string>
+    <string name="tab_more">Ещё</string>
     <string name="tab_notes">Заметки</string>
     <string name="tab_settings">Настройки</string>
 
     <string name="home_title">Что приготовим?</string>
     <string name="home_subtitle">Рецепты со всего мира: категории, поиск по названию и по ингредиенту.</string>
+    <string name="meal_of_day">Рецепт дня</string>
     <string name="search_hint_name">Название блюда, например pasta</string>
     <string name="search_hint_ingredient">Ингредиент, например chicken</string>
-    <string name="search">Искать</string>
     <string name="by_name">По названию</string>
     <string name="by_ingredient">По ингредиенту</string>
     <string name="categories">Категории</string>
@@ -28,12 +31,15 @@
 
     <string name="loading">Загружаем…</string>
     <string name="error_title">Не удалось загрузить</string>
-    <string name="error_network">Нет связи с сервером. Проверьте подключение к интернету и попробуйте ещё раз.</string>
+    <string name="error_network">Нет связи с сервером, а сохранённых данных для этого экрана ещё нет. Проверьте интернет и попробуйте ещё раз.</string>
     <string name="error_http">Сервер ответил ошибкой %1$d. Попробуйте позже.</string>
     <string name="error_data">Сервер прислал данные в неожиданном виде.</string>
     <string name="retry">Повторить</string>
+    <string name="offline_title">Нет связи с сервером</string>
+    <string name="offline_saved_at">Показаны сохранённые данные от %1$s</string>
 
     <string name="back">Назад</string>
+    <string name="close">Закрыть</string>
     <string name="add_favorite">Добавить в избранное</string>
     <string name="remove_favorite">Убрать из избранного</string>
     <string name="ingredients">Ингредиенты</string>
@@ -41,6 +47,18 @@
     <string name="video">Видео-рецепт</string>
     <string name="source">Источник</string>
     <string name="conflicts_warning">В рецепте есть то, что вы скрыли в предпочтениях: %1$s</string>
+    <string name="cook_mode">Режим готовки</string>
+    <string name="to_shopping">В покупки</string>
+    <string name="add_to_shopping_one">Добавить в покупки</string>
+    <string name="added_to_shopping">Добавлено в покупки: %d</string>
+    <string name="already_in_shopping">Всё это уже в списке покупок</string>
+
+    <string name="cook_prepare">Подготовка</string>
+    <string name="cook_prepare_hint">Отметьте то, что уже приготовили.</string>
+    <string name="cook_step_of">Шаг %1$d из %2$d</string>
+    <string name="cook_done">Готово</string>
+    <string name="next">Дальше</string>
+    <string name="previous">Назад</string>
 
     <string name="my_notes">Мои заметки</string>
     <string name="note_label">Заметка</string>
@@ -56,6 +74,7 @@
     <string name="add">Добавить</string>
     <string name="clear">Очистить</string>
 
+    <string name="favorites_subtitle">Сохранённые рецепты открываются и без интернета.</string>
     <string name="search_favorites">Поиск по сохранённым</string>
     <string name="no_favorites">В избранном пусто</string>
     <string name="no_favorites_hint">Откройте рецепт и нажмите на сердечко. Сохранённые рецепты доступны без интернета.</string>
@@ -66,6 +85,42 @@
 
     <string name="no_notes">Заметок пока нет</string>
     <string name="no_notes_hint">Откройте любой рецепт и запишите свою заметку: что заменили, сколько времени готовили.</string>
+    <string name="notes_total">Заметок: %d</string>
+
+    <string name="plan_subtitle">Три приёма пищи на каждый день. Блюда берутся из избранного.</string>
+    <string name="plan_to_shopping">План в покупки</string>
+    <string name="plan_clear">Очистить план</string>
+    <string name="plan_today">Сегодня</string>
+    <string name="plan_empty_title">План пока пустой</string>
+    <string name="plan_empty_hint">Сохраните рецепты в избранное, затем выберите блюдо для нужного дня.</string>
+    <string name="plan_added_to_shopping">Из плана добавлено в покупки: %d</string>
+    <string name="plan_nothing_to_add">В плане нет новых ингредиентов для покупок</string>
+    <string name="plan_pick_empty_title">В избранном пусто</string>
+    <string name="plan_pick_empty_hint">Сначала добавьте рецепты в избранное.</string>
+
+    <string name="shopping_subtitle">Осталось купить: %1$d. В корзине: %2$d.</string>
+    <string name="shopping_subtitle_empty">Список пока пустой.</string>
+    <string name="shopping_hint">Что купить, например молоко</string>
+    <string name="shopping_empty_title">Список покупок пуст</string>
+    <string name="shopping_empty_hint">Добавьте продукт вручную или нажмите «В покупки» в рецепте.</string>
+    <string name="shopping_to_buy">Нужно купить</string>
+    <string name="shopping_bought">В корзине</string>
+    <string name="shopping_clear_bought">Убрать купленное</string>
+    <string name="shopping_clear_all">Очистить всё</string>
+    <string name="shopping_clear_title">Очистить список?</string>
+    <string name="shopping_clear_text">Все продукты будут удалены из списка.</string>
+    <string name="shopping_edit">Изменить продукт</string>
+    <string name="shopping_name">Название</string>
+    <string name="shopping_measure">Количество</string>
+
+    <string name="more_subtitle">Заметки, настройки и данные приложения.</string>
+    <string name="settings_subtitle">Предпочтения, оформление, фоновое обновление</string>
+    <string name="data_title">Данные</string>
+    <string name="data_source">Рецепты приходят из открытого сервиса TheMealDB (themealdb.com) и сохраняются на устройстве.</string>
+    <string name="cache_summary">Сохранено рецептов: %1$d, списков: %2$d</string>
+    <string name="cache_last">Последнее сохранение: %1$s</string>
+    <string name="cache_empty">Сохранённых данных пока нет.</string>
+    <string name="cache_hint">Без интернета приложение показывает сохранённые данные, а если их нет, сообщает об ошибке.</string>
 
     <string name="diet_section">Пищевые предпочтения</string>
     <string name="diet_hint">Выбранные категории исчезают с главного экрана и из поиска по названию. Блюда с выбранными ингредиентами скрываются из поиска по названию, а в рецепте и в избранном появляется предупреждение.</string>
@@ -73,15 +128,20 @@
     <string name="hide_ingredients">Не хочу видеть ингредиенты</string>
     <string name="ingredient_hint">Например, garlic</string>
     <string name="look_section">Оформление</string>
-    <string name="theme_system">Как в системе</string>
+    <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="matte_glass">Матовое стекло</string>
+    <string name="matte_glass_hint">Плотные панели без размытия. Подходит, если прозрачность мешает читать.</string>
     <string name="refresh_section">Обновление рецептов</string>
-    <string name="refresh_hint">Фоновая задача проверяет сохранённые рецепты на сервере и обновляет их в базе.</string>
+    <string name="refresh_hint">Фоновая задача быстро проверяет до 10 давно не обновлявшихся рецептов из избранного и чистит старый кэш.</string>
     <string name="wifi_only">Только по Wi-Fi</string>
     <string name="every_15_min">15 минут</string>
     <string name="every_6_hours">6 часов</string>
     <string name="every_day">Сутки</string>
+    <string name="auto_scheduled">Автообновление включено. Следующая проверка: %1$s</string>
+    <string name="auto_scheduled_unknown">Автообновление включено и работает в фоне.</string>
+    <string name="auto_not_scheduled">Автообновление ещё не запланировано.</string>
     <string name="never_refreshed">Обновление ещё не выполнялось.</string>
     <string name="last_refresh">Последняя проверка: %1$s. Проверено рецептов: %2$d, изменилось: %3$d.</string>
     <string name="refresh_now">Обновить сейчас</string>
@@ -89,4 +149,23 @@
     <string name="refresh_running">Обновляем сохранённые рецепты…</string>
     <string name="refresh_done">Готово.</string>
     <string name="refresh_failed">Не удалось обновить. Проверьте интернет.</string>
+    <string name="storage_section">Сохранённые данные</string>
+    <string name="cache_clear">Очистить кэш</string>
+    <string name="cache_clear_title">Очистить кэш?</string>
+    <string name="cache_clear_text">Сохранённые ответы сервера будут удалены. Избранное, заметки, покупки и план останутся.</string>
+
+    <string-array name="week_days">
+        <item>Понедельник</item>
+        <item>Вторник</item>
+        <item>Среда</item>
+        <item>Четверг</item>
+        <item>Пятница</item>
+        <item>Суббота</item>
+        <item>Воскресенье</item>
+    </string-array>
+    <string-array name="meal_slots">
+        <item>Завтрак</item>
+        <item>Обед</item>
+        <item>Ужин</item>
+    </string-array>
 </resources>

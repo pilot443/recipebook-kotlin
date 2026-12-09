@@ -1,7 +1,5 @@
 // Реализовать категории, поиск и избранное: список блюд категории, результаты поиска.
 
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.example.recipebook.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,15 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,28 +37,11 @@ fun MealListScreen(
         ListKind.INGREDIENT -> stringResource(R.string.title_ingredient, viewModel.value)
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        val box = Modifier
-            .fillMaxSize()
-            .padding(padding)
+    GlassScreen(title = title, onBack = onBack, modifier = modifier) { padding ->
+        val box = Modifier.fillMaxSize()
         when (val current = state) {
-            is Load.Loading -> LoadingBox(box)
-            is Load.Failed -> ErrorBox(current, onRetry = viewModel::load, modifier = box)
+            is Load.Loading -> LoadingBox(box.padding(padding))
+            is Load.Failed -> ErrorBox(current, onRetry = viewModel::load, modifier = box.padding(padding))
             is Load.Ready -> {
                 if (current.data.items.isEmpty()) {
                     EmptyBox(
@@ -74,14 +51,23 @@ fun MealListScreen(
                         } else {
                             stringResource(R.string.nothing_found_hint)
                         },
-                        modifier = box
+                        icon = Icons.Filled.Search,
+                        modifier = box.padding(padding)
                     )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = padding.calculateTopPadding(),
+                            bottom = padding.calculateBottomPadding()
+                        ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = box
                     ) {
+                        current.cachedAt?.let { stamp ->
+                            item { OfflineBanner(stamp) }
+                        }
                         if (current.data.hidden > 0) {
                             item {
                                 Text(
@@ -102,7 +88,8 @@ fun MealListScreen(
                                         Icon(
                                             imageVector = Icons.Filled.Favorite,
                                             contentDescription = stringResource(R.string.in_favorites),
-                                            tint = MaterialTheme.colorScheme.tertiary
+                                            tint = MaterialTheme.colorScheme.tertiary,
+                                            modifier = Modifier.padding(end = 8.dp)
                                         )
                                     }
                                 }

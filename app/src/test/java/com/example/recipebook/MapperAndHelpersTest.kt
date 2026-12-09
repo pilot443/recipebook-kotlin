@@ -7,6 +7,7 @@ import com.example.recipebook.data.model.conflicts
 import com.example.recipebook.data.remote.toMeal
 import com.example.recipebook.ui.categoryLabel
 import com.example.recipebook.ui.instructionSteps
+import com.example.recipebook.ui.secureUrl
 import com.example.recipebook.ui.videoUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -56,6 +57,12 @@ class MapperAndHelpersTest {
             videoUrl("https://www.youtube.com/watch?v=abc123")
         )
         assertEquals("https://example.com/x", videoUrl("https://example.com/x"))
+    }
+
+    @Test
+    fun secureUrlUpgradesHttpOnly() {
+        assertEquals("https://example.com/a", secureUrl("http://example.com/a"))
+        assertEquals("https://example.com/a", secureUrl("https://example.com/a"))
     }
 
     @Test

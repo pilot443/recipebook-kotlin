@@ -1,16 +1,19 @@
 package com.example.recipebook
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import com.example.recipebook.data.RecipeRepository
 import com.example.recipebook.data.remote.toMeal
 import com.example.recipebook.data.settings.SettingsRepository
+import com.example.recipebook.ui.CookViewModel
 import com.example.recipebook.ui.DetailViewModel
 import com.example.recipebook.ui.FavoritesViewModel
 import com.example.recipebook.ui.ListKind
 import com.example.recipebook.ui.Load
 import com.example.recipebook.ui.MealListViewModel
+import com.example.recipebook.ui.MoreViewModel
 import com.example.recipebook.ui.NotesViewModel
+import com.example.recipebook.ui.PlannerViewModel
 import com.example.recipebook.ui.RecipesViewModel
+import com.example.recipebook.ui.ShoppingViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,10 +44,10 @@ class ViewModelsTest {
     val folder = TemporaryFolder()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val api = FakeApi()
-    private val favorites = FakeFavoriteDao()
-    private val notes = FakeNoteDao()
-    private val repository = RecipeRepository(api, favorites, notes) { 1000L }
+    private val env = TestEnv()
+    private val api = env.api
+    private val favorites = env.favorites
+    private val repository = env.repository
     private lateinit var settings: SettingsRepository
 
     @Before
@@ -192,5 +195,121 @@ class ViewModelsTest {
 
         vm.delete(note)
         assertTrue(vm.notes.await { it.isEmpty() }.isEmpty())
+    }
+
+    @Test
+    fun recipesShowsMealOfDayAndOfflineStamp() = runTest {
+        api.randomMeal = mealJson("7", "Soup")
+        val first = RecipesViewModel(repository, settings)
+        val day = first.dayMeal.await { it is Load.Ready } as Load.Ready
+        assertEquals("Soup", day.data.name)
+
+        api.failure = IOException("offline")
+        env.day = "2026-12-12"
+        val offline = RecipesViewModel(repository, settings)
+        val categories = offline.categories.await { it is Load.Ready } as Load.Ready
+        assertEquals(1000L, categories.cachedAt)
+        assertEquals(1000L, (offline.dayMeal.await { it is Load.Ready } as Load.Ready).cachedAt)
+    }
+
+    @Test
+    fun listShowsSavedDataWithStampWhenOffline() = runTest {
+        MealListViewModel(repository, settings, ListKind.CATEGORY, "Pasta").content.await { it is Load.Ready }
+        api.failure = IOException("offline")
+        val vm = MealListViewModel(repository, settings, ListKind.CATEGORY, "Pasta")
+        val ready = vm.content.await { it is Load.Ready } as Load.Ready
+        assertEquals(1000L, ready.cachedAt)
+        assertEquals(1, ready.data.items.size)
+    }
+
+    @Test
+    fun detailKeepsOpenedRecipeForOfflineUse() = runTest {
+        api.meals["1"] = mealJson("1", "Penne")
+        DetailViewModel(repository, settings, "1").uiState.await { it.meal is Load.Ready }
+        api.failure = IOException("offline")
+        val vm = DetailViewModel(repository, settings, "1")
+        val state = vm.uiState.await { it.meal is Load.Ready }
+        assertEquals(1000L, (state.meal as Load.Ready).cachedAt)
+    }
+
+    @Test
+    fun detailAddsIngredientsToShoppingList() = runTest {
+        api.meals["1"] = mealJson("1", "Penne", ingredients = listOf("penne" to "200g", "garlic" to "2"))
+        val vm = DetailViewModel(repository, settings, "1")
+        vm.uiState.await { it.meal is Load.Ready }
+
+        vm.addOneToShopping("garlic", "2")
+        withContext(Dispatchers.Default) { withTimeout(5000) { while (env.shopping.rows.value.isEmpty()) kotlinx.coroutines.yield() } }
+        vm.addAllToShopping()
+        withContext(Dispatchers.Default) { withTimeout(5000) { while (env.shopping.rows.value.size < 2) kotlinx.coroutines.yield() } }
+        assertEquals(setOf("garlic", "penne"), env.shopping.rows.value.map { it.name }.toSet())
+    }
+
+    @Test
+    fun shoppingScreenChecksEditsAndClears() = runTest {
+        val vm = ShoppingViewModel(repository)
+        vm.add("milk", "1 l")
+        val item = vm.items.await { it.size == 1 }.single()
+
+        vm.setChecked(item, true)
+        assertTrue(vm.items.await { it.single().checked }.single().checked)
+
+        vm.edit(item, "oat milk", "2 l")
+        assertEquals("oat milk", vm.items.await { it.single().name == "oat milk" }.single().name)
+
+        vm.clearBought()
+        assertTrue(vm.items.await { it.isEmpty() }.isEmpty())
+
+        vm.add("bread")
+        vm.add("salt")
+        vm.items.await { it.size == 2 }
+        vm.delete(vm.items.value.first())
+        vm.items.await { it.size == 1 }
+        vm.clearAll()
+        assertTrue(vm.items.await { it.isEmpty() }.isEmpty())
+    }
+
+    @Test
+    fun plannerAddsRemovesAndSendsPlanToShopping() = runTest {
+        api.meals["1"] = mealJson("1", "Penne", ingredients = listOf("penne" to "200g"))
+        val meal = api.meals["1"]!!.toMeal()!!
+        repository.addFavorite(meal)
+        val vm = PlannerViewModel(repository)
+        assertEquals(listOf("Penne"), vm.favorites.await { it.isNotEmpty() }.map { it.name })
+
+        vm.add(0, 0, meal)
+        val entry = vm.plan.await { it.size == 1 }.single()
+        assertEquals("Penne", entry.mealName)
+
+        vm.toShopping()
+        withContext(Dispatchers.Default) { withTimeout(5000) { while (env.shopping.rows.value.isEmpty()) kotlinx.coroutines.yield() } }
+        assertEquals(listOf("penne"), env.shopping.rows.value.map { it.name })
+
+        vm.remove(entry.id)
+        assertTrue(vm.plan.await { it.isEmpty() }.isEmpty())
+        vm.add(1, 1, meal)
+        vm.plan.await { it.size == 1 }
+        vm.clear()
+        assertTrue(vm.plan.await { it.isEmpty() }.isEmpty())
+    }
+
+    @Test
+    fun moreScreenCountsNotesAndCache() = runTest {
+        repository.addNote("1", "Penne", "a")
+        repository.categories()
+        val vm = MoreViewModel(repository)
+        assertEquals(1, vm.notesCount.await { it == 1 })
+        assertEquals(1, vm.cache.await { it.lists == 1 }.lists)
+    }
+
+    @Test
+    fun cookScreenLoadsRecipeAndShowsOfflineError() = runTest {
+        api.meals["1"] = mealJson("1", "Penne")
+        val ready = CookViewModel(repository, "1").meal.await { it is Load.Ready } as Load.Ready
+        assertEquals("Penne", ready.data.name)
+
+        api.failure = IOException("offline")
+        val failed = CookViewModel(repository, "9").meal.await { it is Load.Failed } as Load.Failed
+        assertEquals(R.string.error_network, failed.message)
     }
 }

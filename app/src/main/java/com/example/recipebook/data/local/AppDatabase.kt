@@ -1,4 +1,4 @@
-// Room: Полноценные CRUD-операции. Room — для избранных рецептов и собственных заметок.
+// Room: Полноценные CRUD-операции. База версии 2: кэш ответов сервера, покупки, план недели.
 
 package com.example.recipebook.data.local
 
@@ -11,11 +11,27 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-@Database(entities = [FavoriteEntity::class, NoteEntity::class], version = 1)
+@Database(
+    entities = [
+        FavoriteEntity::class,
+        NoteEntity::class,
+        CachedCategoryEntity::class,
+        CachedListEntity::class,
+        CachedListItemEntity::class,
+        CachedMealEntity::class,
+        DailyPickEntity::class,
+        ShoppingEntity::class,
+        PlanEntity::class
+    ],
+    version = 2
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun favorites(): FavoriteDao
     abstract fun notes(): NoteDao
+    abstract fun cache(): CacheDao
+    abstract fun shopping(): ShoppingDao
+    abstract fun plan(): PlanDao
 }
 
 class Converters {

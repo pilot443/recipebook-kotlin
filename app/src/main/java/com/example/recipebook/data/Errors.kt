@@ -6,11 +6,13 @@ import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 
-class NetworkError : Exception()
+open class SourceError : Exception()
 
-class HttpError(val code: Int) : Exception()
+class NetworkError : SourceError()
 
-class DataError : Exception()
+class HttpError(val code: Int) : SourceError()
+
+class DataError : SourceError()
 
 suspend fun <T> apiCall(block: suspend () -> T): T =
     try {
